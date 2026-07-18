@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agri-Quiz Master | ติวเกษตรพิชิต 1000 คะแนน</title>
+    <style>
+        :root { --primary: #2e7d32; --secondary: #66bb6a; --accent: #fbc02d; --light: #f1f8e9; }
+        body { font-family: 'Sarabun', sans-serif; background-color: #f5f5f5; margin: 0; padding: 20px; line-height: 1.6; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        h1, h2 { color: var(--primary); text-align: center; }
+        .tab-btn { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
+        button { padding: 10px 20px; cursor: pointer; border: none; border-radius: 8px; background: var(--secondary); color: white; transition: 0.3s; }
+        button:hover { background: var(--primary); }
+        .section { display: none; }
+        .active { display: block; }
+        .question-card { background: var(--light); padding: 20px; border-radius: 15px; margin-bottom: 20px; }
+        .option { display: block; width: 100%; padding: 12px; margin: 8px 0; background: white; border: 2px solid var(--secondary); border-radius: 8px; cursor: pointer; transition: 0.2s; }
+        .option:hover { background: #e8f5e9; }
+        .hint-box { background: #fff9c4; padding: 15px; border-left: 5px solid var(--accent); margin: 15px 0; display: none; }
+        .result-box { text-align: center; font-size: 1.2em; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🌱 Agri-Quiz Master</h1>
+    <div class="tab-btn">
+        <button onclick="showSection('summary')">📘 สรุปเนื้อหา</button>
+        <button onclick="showSection('quiz')">📝 แบบทดสอบจำลอง</button>
+    </div>
+
+    <div id="summary" class="section active">
+        <h2>สรุปเนื้อหาสำคัญ</h2>
+        <div class="content">
+            <p><strong>1. เศรษฐกิจพอเพียง:</strong> 3 ห่วง (พอประมาณ, มีเหตุผล, ภูมิคุ้มกัน) + 2 เงื่อนไข (ความรู้, คุณธรรม)</p>
+            <p><strong>2. ทฤษฎีใหม่ (30:30:30:10):</strong> สระน้ำ:นาข้าว:พืชสวน:ที่อยู่อาศัย</p>
+            <p><strong>3. พืชสวน vs พืชไร่:</strong> พืชสวนดูแลพิถีพิถัน / พืชไร่ปลูกพื้นที่กว้าง</p>
+            <p><strong>4. ปุ๋ย:</strong> อินทรีย์ (คอก, หมัก, พืชสด) vs อนินทรีย์ (เคมี N-P-K)</p>
+            <p><strong>5. N-P-K:</strong> N (ใบ) - P (ดอก/ราก) - K (ผล/หัว)</p>
+        </div>
+    </div>
+
+    <div id="quiz" class="section">
+        <div id="quiz-ui">
+            <h2 id="q-number">ข้อที่ 1</h2>
+            <div class="question-card" id="question-text">รอโหลด...</div>
+            <div id="options-container"></div>
+            <button onclick="toggleHint()" id="hint-btn">💡 ขอคำใบ้</button>
+            <div id="hint-text" class="hint-box"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    { q: "ความพอประมาณในหลัก 3 ห่วง หมายถึงข้อใด?", a: ["ทำน้อยๆ แต่ได้กำไรมาก", "ทำดีที่สุดเท่าที่ทำได้", "ความพอดี ไม่น้อยหรือมากเกินไป", "การใช้เงินให้หมดเพื่อกระจายรายได้"], correct: 2, hint: "นึกถึงคำว่า 'พอดี' ครับ", exp: "ความพอประมาณคือความพอดีที่ไม่เบียดเบียนตนเองและผู้อื่น" },
+    { q: "พื้นที่ทฤษฎีใหม่ สระน้ำควรมีสัดส่วนเท่าไหร่?", a: ["10%", "20%", "30%", "40%"], correct: 2, hint: "จำสูตร 30:30:30:10 ไว้ให้แม่นครับ", exp: "สระน้ำต้องเก็บกักน้ำได้เพียงพอ จึงต้องเป็น 30% ครับ" },
+    { q: "ปุ๋ยที่มีธาตุอาหาร N สูง เหมาะสำหรับบำรุงส่วนใด?", a: ["ผล", "ดอก", "ราก", "ใบและลำต้น"], correct: 3, hint: "N คือตัวแรกใน N-P-K ครับ", exp: "ไนโตรเจน (N) คือสารอาหารหลักสำหรับสร้างสีเขียวและบำรุงใบ" },
+    // สามารถเพิ่มข้อสอบจนครบ 30 ข้อได้ที่นี่
+];
+
+let currentQ = 0;
+let score = 0;
+
+function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+function renderQuiz() {
+    if(currentQ >= quizData.length) {
+        document.getElementById('quiz-ui').innerHTML = `<div class="result-box">คุณได้คะแนน ${score} / ${quizData.length} คะแนน!</div>`;
+        return;
+    }
+    const data = quizData[currentQ];
+    document.getElementById('q-number').innerText = `ข้อที่ ${currentQ + 1}`;
+    document.getElementById('question-text').innerText = data.q;
+    document.getElementById('hint-text').innerText = data.hint;
+    document.getElementById('hint-text').style.display = 'none';
+    
+    const container = document.getElementById('options-container');
+    container.innerHTML = '';
+    data.a.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option';
+        btn.innerText = opt;
+        btn.onclick = () => checkAnswer(idx);
+        container.appendChild(btn);
+    });
+}
+
+function checkAnswer(idx) {
+    if(idx === quizData[currentQ].correct) {
+        alert("✅ ถูกต้อง! \nคำอธิบาย: " + quizData[currentQ].exp);
+        score++;
+    } else {
+        alert("❌ ผิดครับ... \nคำอธิบาย: " + quizData[currentQ].exp);
+    }
+    currentQ++;
+    renderQuiz();
+}
+
+function toggleHint() {
+    const hint = document.getElementById('hint-text');
+    hint.style.display = (hint.style.display === 'block') ? 'none' : 'block';
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
